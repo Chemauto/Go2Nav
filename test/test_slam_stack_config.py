@@ -35,6 +35,20 @@ class SlamStackConfigTest(unittest.TestCase):
             ),
         )
 
+    def test_nav_diff_base_urdf_offsets_support_polygon_and_adds_wheel_dynamics(self) -> None:
+        urdf_text = self.read_asset("urdf/nav_diff_base.urdf.xacro")
+        self.assert_contains_all(
+            urdf_text,
+            (
+                '<xacro:property name="wheel_x_offset" value="0.08"/>',
+                '<xacro:property name="caster_x_offset" value="-0.20"/>',
+                '<origin xyz="${wheel_x_offset} ${wheel_separation / 2.0} ${-base_height / 2.0}" rpy="0 0 0"/>',
+                '<origin xyz="${wheel_x_offset} ${-wheel_separation / 2.0} ${-base_height / 2.0}" rpy="0 0 0"/>',
+                'xyz="${caster_x_offset} 0 ${-(wheel_radius + (base_height / 2.0) - caster_radius)}"',
+                '<dynamics damping="0.2" friction="0.1"/>',
+            ),
+        )
+
     def test_nav_diff_base_gazebo_xacro_declares_control_and_lidar(self) -> None:
         gazebo_text = self.read_asset("urdf/nav_diff_base.gazebo.xacro")
         self.assert_contains_all(
