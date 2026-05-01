@@ -57,6 +57,7 @@ class SlamStackConfigTest(unittest.TestCase):
                 "gz_ros2_control-system",
                 "gpu_lidar",
                 "/scan",
+                "<gz_frame_id>laser_link</gz_frame_id>",
             ),
         )
 
@@ -83,9 +84,10 @@ class SlamStackConfigTest(unittest.TestCase):
                 "base_frame_id: base_footprint",
                 "odom_frame_id: odom",
                 "enable_odom_tf: true",
-                "use_stamped_vel: false",
+                "cmd_vel_timeout: 0.5",
             ),
         )
+        self.assertNotIn("use_stamped_vel", controller_text)
 
 
 if __name__ == "__main__":
