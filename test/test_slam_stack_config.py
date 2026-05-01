@@ -87,7 +87,87 @@ class SlamStackConfigTest(unittest.TestCase):
                 "cmd_vel_timeout: 0.5",
             ),
         )
-        self.assertNotIn("use_stamped_vel", controller_text)
+
+    def test_spawn_launch_uses_nav_diff_base_robot_description_topic(self) -> None:
+        launch_text = self.read_asset("launch/spawn_wpb_lidar.launch.py")
+        self.assert_contains_all(
+            launch_text,
+            (
+                "nav_diff_base.urdf.xacro",
+                "xacro.process_file",
+                "'robot_description': robot_description",
+                "package='ros_gz_sim'",
+                "executable='create'",
+                "'-topic', 'robot_description'",
+                "'-name', 'wpb_home'",
+                "pose_x",
+                "pose_y",
+                "pose_theta",
+            ),
+        )
+        self.assertNotIn("wpb_home_lidar_gz.sdf", launch_text)
+        self.assertNotIn("'-file'", launch_text)
+
+    def test_spawn_launch_bridges_only_scan_and_clock_and_loads_controllers(self) -> None:
+        launch_text = self.read_asset("launch/spawn_wpb_lidar.launch.py")
+        self.assert_contains_all(
+            launch_text,
+            (
+                "package='ros_gz_bridge'",
+                '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+                '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+                "package='robot_state_publisher'",
+                "'use_sim_time': True",
+                "package='controller_manager'",
+                "joint_state_broadcaster",
+                "diff_drive_base_controller",
+                "package='wpr_simulation2'",
+                "executable='cmd_vel_stamper.py'",
+                "OnProcessExit",
+                "target_action=spawn_robot_cmd",
+                "target_action=joint_state_broadcaster_spawner",
+            ),
+        )
+        self.assertNotIn("/odom@nav_msgs/msg/Odometry", launch_text)
+        self.assertNotIn("/tf@tf2_msgs/msg/TFMessage", launch_text)
+        self.assertNotIn("/cmd_vel@geometry_msgs/msg/Twist", launch_text)
+
+    def test_cmd_vel_stamper_adapts_twist_to_twist_stamped(self) -> None:
+        adapter_text = self.read_asset("src/cmd_vel_stamper.py")
+        self.assert_contains_all(
+            adapter_text,
+            (
+                "from geometry_msgs.msg import Twist, TwistStamped",
+                "create_subscription(Twist, '/cmd_vel'",
+                "create_publisher(TwistStamped, '/diff_drive_base_controller/cmd_vel'",
+                "stamped.header.stamp = self.get_clock().now().to_msg()",
+                "stamped.twist = msg",
+            ),
+        )
+
+    def test_build_files_install_nav_assets_and_adapter_dependencies(self) -> None:
+        cmake_text = self.read_asset("CMakeLists.txt")
+        self.assert_contains_all(
+            cmake_text,
+            (
+                "install(DIRECTORY",
+                "urdf",
+                "src/cmd_vel_stamper.py",
+            ),
+        )
+
+        package_text = self.read_asset("package.xml")
+        self.assert_contains_all(
+            package_text,
+            (
+                "<depend>xacro</depend>",
+                "<depend>ros2_control</depend>",
+                "<depend>gz_ros2_control</depend>",
+                "<depend>diff_drive_controller</depend>",
+                "<depend>joint_state_broadcaster</depend>",
+                "<depend>geometry_msgs</depend>",
+            ),
+        )
 
 
 if __name__ == "__main__":

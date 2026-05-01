@@ -1,89 +1,108 @@
 #!/usr/bin/env python3
 #
-# Copyright 2023 6-robot.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-#
-# Authors: Zhang Wanjie
+# Modified for ROS2 Jazzy + Gazebo Harmonic
+# Original Authors: Zhang Wanjie
 
 import os
 import xacro
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, RegisterEventHandler
+from launch.event_handlers import OnProcessExit
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
+
 def generate_launch_description():
-    # Get the urdf file
     urdf_path = os.path.join(
         get_package_share_directory('wpr_simulation2'),
-        'models',
-        'wpb_home_lidar.model'
+        'urdf',
+        'nav_diff_base.urdf.xacro',
+    )
+    robot_description = xacro.process_file(urdf_path).toxml()
+
+    robot_state_publisher_cmd = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        name='robot_state_publisher',
+        output='screen',
+        parameters=[{
+            'robot_description': robot_description,
+            'use_sim_time': True,
+        }],
     )
 
-    # Process the URDF file
-    with open(urdf_path, 'r') as infp:
-        robot_desc = infp.read()
-        doc = xacro.parse(robot_desc)
-        xacro.process_doc(doc)
-        robot_description = doc.toxml()
-    
-    robot_state_publisher_cmd = Node(
-            package='robot_state_publisher',
-            executable='robot_state_publisher',
-            name='robot_state_publisher',
-            output='screen',
-            parameters=[{
-                'robot_description': robot_description
-            }],
-        )
+    pose_x_arg = DeclareLaunchArgument('pose_x', default_value='0.0')
+    pose_y_arg = DeclareLaunchArgument('pose_y', default_value='0.0')
+    pose_theta_arg = DeclareLaunchArgument('pose_theta', default_value='0.0')
 
-    # Launch configuration variables specific to simulation
-    pose_x = LaunchConfiguration('pose_x', default='0.0')
-    pose_y = LaunchConfiguration('pose_y', default='0.0')
-    pose_theta = LaunchConfiguration('pose_theta', default='0.0')
+    pose_x = LaunchConfiguration('pose_x')
+    pose_y = LaunchConfiguration('pose_y')
+    pose_theta = LaunchConfiguration('pose_theta')
 
-    # Declare the launch arguments
-    # declare_x_position_cmd = DeclareLaunchArgument(
-    #     'x_pose', default_value='0.0',
-    #     description='Specify namespace of the robot')
-
-    # declare_y_position_cmd = DeclareLaunchArgument(
-    #     'y_pose', default_value='0.0',
-    #     description='Specify namespace of the robot')
-
-    start_gazebo_ros_spawner_cmd = Node(
-        package='gazebo_ros',
-        executable='spawn_entity.py',
+    spawn_robot_cmd = Node(
+        package='ros_gz_sim',
+        executable='create',
         arguments=[
             '-topic', 'robot_description',
-            '-entity', "wpb_home",
+            '-name', 'wpb_home',
             '-x', pose_x,
             '-y', pose_y,
-            '-Y', pose_theta
+            '-Y', pose_theta,
         ],
         output='screen',
     )
 
-    ld = LaunchDescription()
+    bridge_cmd = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        arguments=[
+            '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+            '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+        ],
+        output='screen',
+    )
 
-    # Declare the launch options
-    # ld.add_action(declare_x_position_cmd)
-    # ld.add_action(declare_y_position_cmd)
+    joint_state_broadcaster_spawner = Node(
+        package='controller_manager',
+        executable='spawner',
+        arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager'],
+        output='screen',
+    )
 
-    # Add any conditioned actions
-    ld.add_action(robot_state_publisher_cmd)
-    ld.add_action(start_gazebo_ros_spawner_cmd)
+    diff_drive_base_controller_spawner = Node(
+        package='controller_manager',
+        executable='spawner',
+        arguments=['diff_drive_base_controller', '--controller-manager', '/controller_manager'],
+        output='screen',
+    )
 
-    return ld
+    cmd_vel_stamper_cmd = Node(
+        package='wpr_simulation2',
+        executable='cmd_vel_stamper.py',
+        name='cmd_vel_stamper',
+        output='screen',
+        parameters=[{'use_sim_time': True}],
+    )
+
+    return LaunchDescription([
+        pose_x_arg,
+        pose_y_arg,
+        pose_theta_arg,
+        RegisterEventHandler(
+            event_handler=OnProcessExit(
+                target_action=spawn_robot_cmd,
+                on_exit=[joint_state_broadcaster_spawner],
+            )
+        ),
+        RegisterEventHandler(
+            event_handler=OnProcessExit(
+                target_action=joint_state_broadcaster_spawner,
+                on_exit=[diff_drive_base_controller_spawner],
+            )
+        ),
+        robot_state_publisher_cmd,
+        spawn_robot_cmd,
+        bridge_cmd,
+        cmd_vel_stamper_cmd,
+    ])
