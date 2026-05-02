@@ -19,13 +19,15 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 
 def generate_launch_description():
     launch_file_dir = os.path.join(get_package_share_directory('wpr_simulation2'), 'launch')
+    scene = LaunchConfiguration('scene', default='Scene0')
     slam_launch_file = os.path.join(
         get_package_share_directory('slam_toolbox'),
         'launch',
@@ -40,7 +42,10 @@ def generate_launch_description():
     gazebo_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(launch_file_dir, 'robocup_home.launch.py')
-        )
+        ),
+        launch_arguments={
+            'scene': scene,
+        }.items()
     )
 
     slam_cmd = IncludeLaunchDescription(
@@ -62,6 +67,7 @@ def generate_launch_description():
 
     ld = LaunchDescription()
 
+    ld.add_action(DeclareLaunchArgument('scene', default_value='Scene0'))
     # Add the commands to the launch description
     ld.add_action(gazebo_cmd)
     ld.add_action(slam_cmd)

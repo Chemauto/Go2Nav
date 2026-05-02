@@ -237,14 +237,14 @@ class SlamStackConfigTest(unittest.TestCase):
         self.assert_contains_all(
             navigation_text,
             (
-                "spawn_pose_x = LaunchConfiguration('spawn_pose_x', default='-4.7')",
-                "spawn_pose_y = LaunchConfiguration('spawn_pose_y', default='-0.5')",
+                "spawn_pose_x = LaunchConfiguration('spawn_pose_x', default='-2.0')",
+                "spawn_pose_y = LaunchConfiguration('spawn_pose_y', default='0.0')",
                 "spawn_pose_theta = LaunchConfiguration('spawn_pose_theta', default='0.0')",
                 "initial_pose_x = LaunchConfiguration('initial_pose_x', default='0.475')",
                 "initial_pose_y = LaunchConfiguration('initial_pose_y', default='-0.074')",
                 "initial_pose_yaw = LaunchConfiguration('initial_pose_yaw', default='0.0')",
-                "DeclareLaunchArgument('spawn_pose_x', default_value='-4.7')",
-                "DeclareLaunchArgument('spawn_pose_y', default_value='-0.5')",
+                "DeclareLaunchArgument('spawn_pose_x', default_value='-2.0')",
+                "DeclareLaunchArgument('spawn_pose_y', default_value='0.0')",
                 "DeclareLaunchArgument('initial_pose_x', default_value='0.475')",
                 "DeclareLaunchArgument('initial_pose_y', default_value='-0.074')",
             ),
@@ -264,6 +264,19 @@ class SlamStackConfigTest(unittest.TestCase):
             ),
         )
 
+    def test_navigation_launch_validates_map_before_returning_world_bringup(self) -> None:
+        navigation_text = self.read_asset("launch/navigation.launch.py")
+        self.assert_contains_all(
+            navigation_text,
+            (
+                "home_cmd = IncludeLaunchDescription(",
+                "return [",
+                "home_cmd,",
+                "ld.add_action(OpaqueFunction(function=launch_navigation))",
+            ),
+        )
+        self.assertNotIn("ld.add_action(home_cmd)", navigation_text)
+
     def test_world_launcher_resolves_scene_world_files(self) -> None:
         launch_text = self.read_asset("launch/robocup_home.launch.py")
         self.assert_contains_all(
@@ -282,8 +295,8 @@ class SlamStackConfigTest(unittest.TestCase):
         self.assert_contains_all(
             launch_text,
             (
-                "DeclareLaunchArgument('pose_x', default_value='-4.7')",
-                "DeclareLaunchArgument('pose_y', default_value='-0.5')",
+                "DeclareLaunchArgument('pose_x', default_value='-2.0')",
+                "DeclareLaunchArgument('pose_y', default_value='0.0')",
                 "DeclareLaunchArgument('pose_theta', default_value='0.0')",
             ),
         )
@@ -342,8 +355,8 @@ class SlamStackConfigTest(unittest.TestCase):
                 "'pose_y': spawn_pose_y",
                 "'pose_theta': spawn_pose_theta",
                 "'use_sim_time': use_sim_time",
-                "DeclareLaunchArgument('spawn_pose_x', default_value='-4.7')",
-                "DeclareLaunchArgument('spawn_pose_y', default_value='-0.5')",
+                "DeclareLaunchArgument('spawn_pose_x', default_value='-2.0')",
+                "DeclareLaunchArgument('spawn_pose_y', default_value='0.0')",
                 "DeclareLaunchArgument('spawn_pose_theta', default_value='0.0')",
                 "DeclareLaunchArgument('initial_pose_x', default_value='0.475')",
                 "DeclareLaunchArgument('initial_pose_y', default_value='-0.074')",
