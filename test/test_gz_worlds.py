@@ -71,6 +71,7 @@ class GazeboWorldConfigTest(unittest.TestCase):
     def test_envtest_worlds_include_required_harmonic_plugins(self) -> None:
         expected_plugins = (
             ("gz::sim::systems::Physics", "gz-sim-physics-system"),
+            ("gz::sim::systems::UserCommands", "gz-sim-user-commands-system"),
             ("gz::sim::systems::SceneBroadcaster", "gz-sim-scene-broadcaster-system"),
             ("gz::sim::systems::Sensors", "gz-sim-sensors-system"),
         )
