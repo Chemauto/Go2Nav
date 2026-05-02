@@ -89,23 +89,26 @@ class GazeboWorldConfigTest(unittest.TestCase):
 
     def test_envtest_world_layouts_match_expected_obstacle_sets(self) -> None:
         expected_link_sets = {
-            "Scene0.world": {"left_wall", "right_wall"},
-            "Scene1.world": {"left_wall", "right_wall", "left_low_obstacle"},
+            "Scene0.world": {"left_wall", "right_wall", "end_wall"},
+            "Scene1.world": {"left_wall", "right_wall", "end_wall", "left_low_obstacle"},
             "Scene2.world": {
                 "left_wall",
                 "right_wall",
+                "end_wall",
                 "left_low_obstacle",
                 "right_low_obstacle",
             },
             "Scene3.world": {
                 "left_wall",
                 "right_wall",
+                "end_wall",
                 "left_low_obstacle",
                 "right_high_obstacle",
             },
             "Scene4.world": {
                 "left_wall",
                 "right_wall",
+                "end_wall",
                 "left_high_obstacle",
                 "right_high_obstacle",
                 "support_box",

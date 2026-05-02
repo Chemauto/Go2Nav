@@ -290,6 +290,18 @@ class SlamStackConfigTest(unittest.TestCase):
             ),
         )
 
+    def test_scene_worlds_do_not_always_spawn_robocup_objects(self) -> None:
+        launch_text = self.read_asset("launch/robocup_home.launch.py")
+        self.assert_contains_all(
+            launch_text,
+            (
+                "if scene_name == 'robocup_home':",
+                "spawn_objects.launch.py",
+                "kwargs={'launch_file_dir': launch_file_dir}",
+            ),
+        )
+        self.assertNotIn("ld.add_action(spawn_objects)", launch_text)
+
     def test_robocup_home_defaults_spawn_robot_inside_room(self) -> None:
         launch_text = self.read_asset("launch/robocup_home.launch.py")
         self.assert_contains_all(

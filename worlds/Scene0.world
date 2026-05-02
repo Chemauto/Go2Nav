@@ -110,6 +110,27 @@
         </visual>
         <pose>3.0 -1.6 0.5 0 0 0</pose>
       </link>
+      <link name='end_wall'>
+        <collision name='end_wall_collision'>
+          <geometry>
+            <box>
+              <size>0.2 3.4 1.0</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name='end_wall_visual'>
+          <geometry>
+            <box>
+              <size>0.2 3.4 1.0</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.55 0.55 1</ambient>
+            <diffuse>0.55 0.55 0.55 1</diffuse>
+          </material>
+        </visual>
+        <pose>9.1 0.0 0.5 0 0 0</pose>
+      </link>
     </model>
   </world>
 </sdf>
