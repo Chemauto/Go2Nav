@@ -16,6 +16,7 @@ Youtube: [机器人操作系统 ROS2 入门教材](https://www.youtube.com/watch
 - Ubuntu 24.04
 
 > 说明：仓库最初面向 Humble 编写，但当前这个工作区里的 `slam.launch.py` 和 `navigation.launch.py` 已按 Jazzy + Harmonic 调整。
+> 当前支持 `Scene0` 到 `Scene4`，默认场景是 `Scene0`。
 
 ## 使用说明
 
@@ -45,14 +46,14 @@ ros2 launch wpr_simulation2 wpb_simple.launch.py
 
 SLAM环境地图创建:
 ```
-ros2 launch wpr_simulation2 slam.launch.py 
+ros2 launch wpr_simulation2 slam.launch.py scene:=Scene0
 ros2 run rqt_robot_steering rqt_robot_steering 
 ```
 ![wpb_gmapping pic](./media/wpb_gmapping.png)
 
 Navigation导航:
 ```
-ros2 launch wpr_simulation2 navigation.launch.py 
+ros2 launch wpr_simulation2 navigation.launch.py scene:=Scene0
 ```
 ![wpb_navigation pic](./media/wpb_navigation.png)
 
@@ -77,7 +78,7 @@ source $WS/install/setup.bash
 ```bash
 source /opt/ros/jazzy/setup.bash
 source $WS/install/setup.bash
-ros2 launch wpr_simulation2 slam.launch.py
+ros2 launch wpr_simulation2 slam.launch.py scene:=Scene0
 ```
 
 这个 launch 会同时启动：
@@ -87,6 +88,8 @@ ros2 launch wpr_simulation2 slam.launch.py
 - 激光雷达桥接
 - `slam_toolbox`
 - RViz
+
+如果要切换场景，把 `scene:=Scene0` 改成 `scene:=Scene1` 到 `scene:=Scene4` 即可。
 
 ### 3. 打开一个新终端控制机器人移动
 
@@ -109,15 +112,15 @@ ros2 run rqt_robot_steering rqt_robot_steering
 ```bash
 source /opt/ros/jazzy/setup.bash
 source $WS/install/setup.bash
-ros2 run nav2_map_server map_saver_cli -f $WS/src/wpr_simulation2/maps/robocup_home
+ros2 run nav2_map_server map_saver_cli -f $WS/src/wpr_simulation2/maps/Scene3
 ```
 
-这条命令会覆盖两个文件：
+例如保存 `Scene3` 的地图时，上面的命令会生成并覆盖：
 
-- `wpr_simulation2/maps/robocup_home.pgm`
-- `wpr_simulation2/maps/robocup_home.yaml`
+- `wpr_simulation2/maps/Scene3.pgm`
+- `wpr_simulation2/maps/Scene3.yaml`
 
-如果你想保留原地图，也可以换一个文件名前缀；但当前 `navigation.launch.py` 默认读取的是 `robocup_home.yaml`，所以最省事的做法就是直接覆盖它。
+场景地图建议按 `SceneN` 命名保存，这样 `navigation.launch.py` 才能直接对应读取。
 
 ### 5. 关闭建图并重新编译
 
@@ -130,29 +133,23 @@ source /opt/ros/jazzy/setup.bash
 source $WS/install/setup.bash
 ```
 
-之所以要重新编译，是因为这个包会把 `maps/` 安装到 `install/wpr_simulation2/share/wpr_simulation2/maps/`，导航时读取的是安装后的地图。
+之所以要重新编译，是因为导航读取的是安装后的 `maps/`，也就是 `install/wpr_simulation2/share/wpr_simulation2/maps/` 里的地图文件。
 
 ### 6. 启动导航
 
-如果你要直接使用包里当前默认的自动初始位姿：
+导航也要显式指定场景，例如：
 
 ```bash
 source /opt/ros/jazzy/setup.bash
 source $WS/install/setup.bash
-ros2 launch wpr_simulation2 navigation.launch.py
+ros2 launch wpr_simulation2 navigation.launch.py scene:=Scene0
 ```
 
-如果你刚刚保存了新地图，第一次验证时更稳妥的方式是关闭自动初始位姿，手动在 RViz 里设定位姿：
-
-```bash
-source /opt/ros/jazzy/setup.bash
-source $WS/install/setup.bash
-ros2 launch wpr_simulation2 navigation.launch.py auto_initial_pose:=false
-```
+`navigation.launch.py` 会查找对应的 `maps/SceneN.yaml` 和 `maps/SceneN.pgm`；如果这两个文件还不存在，启动时会直接报错。
 
 ### 7. 在 RViz 里执行导航
 
-如果你是用 `auto_initial_pose:=false` 启动的：
+如果机器人没有自动对齐到正确位置：
 
 1. 点击 `2D Pose Estimate`
 2. 在地图上给机器人设置当前实际位置和朝向
