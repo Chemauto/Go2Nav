@@ -27,93 +27,93 @@ from launch.actions import TimerAction
 
 def generate_launch_description():
     spawn_bed = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'bed.model')] , 
-            '-entity', 'bed',
-            '-x', '5.0', '-y', '-3.9','-Y', '3.1415926']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'bed.model'),
+            '-name', 'bed',
+            '-x', '5.0', '-y', '-3.9', '-Y', '3.1415926']
         )
     spawn_sofa = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'sofa.model')] , 
-            '-entity', 'sofa',
-            '-x', '-1.0', '-y', '-3.9','-Y', '1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'sofa.model'),
+            '-name', 'sofa',
+            '-x', '-1.0', '-y', '-3.9', '-Y', '1.57']
         )
     spawn_tea_table = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'tea_table.model')] , 
-            '-entity', 'tea_table',
-            '-x', '-2.1', '-y', '-2.2','-Y', '1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'tea_table.model'),
+            '-name', 'tea_table',
+            '-x', '-2.1', '-y', '-2.2', '-Y', '1.57']
         )
     spawn_bookshelft = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'bookshelft.model')] , 
-            '-entity', 'bookshelft',
-            '-x', '2.0', '-y', '-0.55','-Y', '-1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'bookshelft.model'),
+            '-name', 'bookshelft',
+            '-x', '2.0', '-y', '-0.55', '-Y', '-1.57']
         )
 
     spawn_kitchen_table = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'table.model')] , 
-            '-entity', 'kitchen_table',
-            '-x', '-3.5', '-y', '3.7','-Y', '1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'table.model'),
+            '-name', 'kitchen_table',
+            '-x', '-3.5', '-y', '3.7', '-Y', '1.57']
         )
     spawn_red_bottle = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'bottles', 'red_bottle.model')] , 
-            '-entity', 'red_bottle',
-            '-x', '-3.3', '-y', '3.55','-z', '2']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'bottles', 'red_bottle.model'),
+            '-name', 'red_bottle',
+            '-x', '-3.3', '-y', '3.55', '-z', '2']
         )
     spawn_green_bottle = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'bottles', 'green_bottle.model')] , 
-            '-entity', 'green_bottle',
-            '-x', '-3.6', '-y', '3.55','-z', '2']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'bottles', 'green_bottle.model'),
+            '-name', 'green_bottle',
+            '-x', '-3.6', '-y', '3.55', '-z', '2']
         )
     
     spawn_cupboard_0 = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'cupboard.model')] , 
-            '-entity', 'cupboard_0',
-            '-x', '-2.0', '-y', '0.7' ,'-Y', '1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'cupboard.model'),
+            '-name', 'cupboard_0',
+            '-x', '-2.0', '-y', '0.7', '-Y', '1.57']
         )
     spawn_cupboard_1 = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'cupboard.model')] , 
-            '-entity', 'cupboard_1',
-            '-x', '-1.3', '-y', '3.7','-Y', '-1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'cupboard.model'),
+            '-name', 'cupboard_1',
+            '-x', '-1.3', '-y', '3.7', '-Y', '-1.57']
         )
     
     spawn_dinning_table_0 = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'table.model')] , 
-            '-entity', 'dinning_table_0',
-            '-x', '1.5', '-y', '1.5','-Y', '1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'table.model'),
+            '-name', 'dinning_table_0',
+            '-x', '1.5', '-y', '1.5', '-Y', '1.57']
         )
     spawn_dinning_table_1 = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'table.model')] , 
-            '-entity', 'dinning_table_1',
-            '-x', '1.5', '-y', '2.0','-Y', '1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'table.model'),
+            '-name', 'dinning_table_1',
+            '-x', '1.5', '-y', '2.0', '-Y', '1.57']
         )
     spawn_dinning_table_2 = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'table.model')] , 
-            '-entity', 'dinning_table_2',
-            '-x', '2.7', '-y', '1.5','-Y', '1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'table.model'),
+            '-name', 'dinning_table_2',
+            '-x', '2.7', '-y', '1.5', '-Y', '1.57']
         )
     spawn_dinning_table_3 = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'table.model')] , 
-            '-entity', 'dinning_table_3',
-            '-x', '2.7', '-y', '2.0','-Y', '1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'table.model'),
+            '-name', 'dinning_table_3',
+            '-x', '2.7', '-y', '2.0', '-Y', '1.57']
         )
     
     spawn_chair_0 = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'chair.model')] , 
-            '-entity', 'chair_0',
-            '-x', '1.5', '-y', '1.2','-Y', '1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'chair.model'),
+            '-name', 'chair_0',
+            '-x', '1.5', '-y', '1.2', '-Y', '1.57']
         )
     spawn_chair_1 = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'chair.model')] , 
-            '-entity', 'chair_1',
-            '-x', '1.5', '-y', '2.3','-Y', '-1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'chair.model'),
+            '-name', 'chair_1',
+            '-x', '1.5', '-y', '2.3', '-Y', '-1.57']
         )
     spawn_chair_2 = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'chair.model')] , 
-            '-entity', 'chair_2',
-            '-x', '2.7', '-y', '1.2','-Y', '1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'chair.model'),
+            '-name', 'chair_2',
+            '-x', '2.7', '-y', '1.2', '-Y', '1.57']
         )
     spawn_chair_3 = Node(
-            package='gazebo_ros',executable='spawn_entity.py',name='spawn_entity',arguments=['-file', [os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'chair.model')] , 
-            '-entity', 'chair_3',
-            '-x', '2.7', '-y', '2.3','-Y', '-1.57']
+            package='ros_gz_sim', executable='create', arguments=['-file', os.path.join(get_package_share_directory('wpr_simulation2'), 'models', 'chair.model'),
+            '-name', 'chair_3',
+            '-x', '2.7', '-y', '2.3', '-Y', '-1.57']
         )
 
     ld = LaunchDescription()

@@ -1,54 +1,44 @@
 #!/usr/bin/env python3
 #
-# Copyright 2023 6-robot.
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-#
-# Authors: Zhang Wanjie
+# Modified for ROS2 Jazzy + Gazebo Harmonic
+# Original Authors: Zhang Wanjie
 
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
-from launch.actions import OpaqueFunction
-import time
+
 
 def generate_launch_description():
     launch_file_dir = os.path.join(get_package_share_directory('wpr_simulation2'), 'launch')
-    pkg_gazebo_ros = get_package_share_directory('gazebo_ros')
-
-    use_sim_time = LaunchConfiguration('use_sim_time', default='true')
+    pkg_share = get_package_share_directory('wpr_simulation2')
+    pose_x = LaunchConfiguration('pose_x')
+    pose_y = LaunchConfiguration('pose_y')
+    pose_theta = LaunchConfiguration('pose_theta')
 
     world = os.path.join(
-        get_package_share_directory('wpr_simulation2'),
+        pkg_share,
         'worlds',
         'robocup_home.world'
     )
 
-    gzserver_cmd = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(pkg_gazebo_ros, 'launch', 'gzserver.launch.py')
-        ),
-        launch_arguments={'world': world}.items()
+    # Set GZ_SIM_RESOURCE_PATH so Gazebo Harmonic can find mesh/model files
+    gz_resource_path = SetEnvironmentVariable(
+        name='GZ_SIM_RESOURCE_PATH',
+        value=os.path.dirname(pkg_share)
     )
 
-    gzclient_cmd = IncludeLaunchDescription(
+    # Launch Gazebo Harmonic using ros_gz_sim
+    gz_sim_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(pkg_gazebo_ros, 'launch', 'gzclient.launch.py')
-        )
+            os.path.join(get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')
+        ),
+        launch_arguments={
+            'gz_args': ['-r ', world],
+            'on_exit_shutdown': 'true',
+        }.items()
     )
 
     spawn_robot_cmd = IncludeLaunchDescription(
@@ -56,10 +46,10 @@ def generate_launch_description():
             os.path.join(launch_file_dir, 'spawn_wpb_lidar.launch.py')
         ),
         launch_arguments={
-        'pose_x': '-6.0',
-        'pose_y': '-0.5',
-        'pose_theta': '0.0'
-    }.items()
+            'pose_x': pose_x,
+            'pose_y': pose_y,
+            'pose_theta': pose_theta,
+        }.items()
     )
 
     spawn_objects = IncludeLaunchDescription(
@@ -70,10 +60,12 @@ def generate_launch_description():
 
     ld = LaunchDescription()
 
-    # Add the commands to the launch description
-    ld.add_action(gzserver_cmd)
-    ld.add_action(gzclient_cmd)
+    ld.add_action(DeclareLaunchArgument('pose_x', default_value='-4.7'))
+    ld.add_action(DeclareLaunchArgument('pose_y', default_value='-0.5'))
+    ld.add_action(DeclareLaunchArgument('pose_theta', default_value='0.0'))
+    ld.add_action(gz_resource_path)
+    ld.add_action(gz_sim_cmd)
     ld.add_action(spawn_robot_cmd)
     ld.add_action(spawn_objects)
-    
+
     return ld

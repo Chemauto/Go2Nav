@@ -21,7 +21,7 @@
 </link>
 
 <joint name="base_joint" type="fixed">
-  <origin xyz="0 0 0" rpy="0 0 0" />
+  <origin xyz="0 0 0.02" rpy="0 0 0" />
   <parent link="base_footprint"/>
   <child link="base_link" />
 </joint>
@@ -142,12 +142,13 @@
     <child link="laser_link" />
 </joint>
 
-<!-- Gazebo plugin for RpLidar A2 -->
+<!-- Gazebo Harmonic LiDAR sensor -->
 <gazebo reference="laser_link">
-  <sensor type="ray" name="laser_link">
-    <pose>0 0 0.06 0 0 0</pose>
-    <visualize>true</visualize>
+  <sensor name="laser_link" type="gpu_lidar">
+    <always_on>true</always_on>
     <update_rate>10</update_rate>
+    <topic>/scan</topic>
+    <gz_frame_id>laser_link</gz_frame_id>
     <ray>
       <scan>
         <horizontal>
@@ -168,14 +169,7 @@
         <stddev>0.01</stddev>
       </noise>
     </ray>
-    <plugin name="gazebo_ros_laser_link_controller" filename="libgazebo_ros_ray_sensor.so">
-      <ros>
-        <namespace>/</namespace>
-        <remapping>~/out:=scan</remapping>
-      </ros>
-      <output_type>sensor_msgs/LaserScan</output_type>
-      <frame_name>laser_link</frame_name>
-    </plugin>
+    <visualize>true</visualize>
   </sensor>
 </gazebo>
 
@@ -266,141 +260,157 @@
     <child link="kinect2_rgb_optical_frame" />
 </joint>
 
-<!-- Gazebo plugin for Kinect v2 -->
+<!-- Physical drive wheels -->
+<link name="left_wheel_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <geometry>
+      <cylinder radius="0.055" length="0.03" />
+    </geometry>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <geometry>
+      <cylinder radius="0.055" length="0.03" />
+    </geometry>
+  </collision>
+  <inertial>
+    <mass value="0.5"/>
+    <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+  </inertial>
+</link>
+<joint name="left_wheel_joint" type="revolute">
+  <origin xyz="0 0.165 0.055" rpy="-1.5707963 0 0"/>
+  <parent link="base_footprint"/>
+  <child link="left_wheel_link"/>
+  <axis xyz="0 0 1"/>
+  <limit effort="20" velocity="20" lower="-1.0e16" upper="1.0e16"/>
+</joint>
+
+<link name="right_wheel_link">
+  <visual>
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <geometry>
+      <cylinder radius="0.055" length="0.03" />
+    </geometry>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <geometry>
+      <cylinder radius="0.055" length="0.03" />
+    </geometry>
+  </collision>
+  <inertial>
+    <mass value="0.5"/>
+    <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+  </inertial>
+</link>
+<joint name="right_wheel_joint" type="revolute">
+  <origin xyz="0 -0.165 0.055" rpy="-1.5707963 0 0"/>
+  <parent link="base_footprint"/>
+  <child link="right_wheel_link"/>
+  <axis xyz="0 0 1"/>
+  <limit effort="20" velocity="20" lower="-1.0e16" upper="1.0e16"/>
+</joint>
+
+<!-- Rear support balls keep the body off the ground without adding extra drive DOFs. -->
+<link name="rear_caster_left_link">
+  <visual>
+    <geometry>
+      <sphere radius="0.02"/>
+    </geometry>
+  </visual>
+  <collision>
+    <geometry>
+      <sphere radius="0.02"/>
+    </geometry>
+  </collision>
+  <inertial>
+    <mass value="0.05"/>
+    <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
+  </inertial>
+</link>
+<joint name="rear_caster_left_joint" type="fixed">
+  <origin xyz="-0.16 0.11 0.02" rpy="0 0 0"/>
+  <parent link="base_footprint"/>
+  <child link="rear_caster_left_link"/>
+</joint>
+
+<link name="rear_caster_right_link">
+  <visual>
+    <geometry>
+      <sphere radius="0.02"/>
+    </geometry>
+  </visual>
+  <collision>
+    <geometry>
+      <sphere radius="0.02"/>
+    </geometry>
+  </collision>
+  <inertial>
+    <mass value="0.05"/>
+    <inertia ixx="0.0001" ixy="0.0" ixz="0.0" iyy="0.0001" iyz="0.0" izz="0.0001"/>
+  </inertial>
+</link>
+<joint name="rear_caster_right_joint" type="fixed">
+  <origin xyz="-0.16 -0.11 0.02" rpy="0 0 0"/>
+  <parent link="base_footprint"/>
+  <child link="rear_caster_right_link"/>
+</joint>
+
+<!-- Gazebo Harmonic Camera sensor (simplified from Kinect) -->
 <gazebo reference="kinect2_head_frame">
-  <sensor type="depth" name="kinect2_depth_sensor" >
+  <sensor name="kinect2_depth_sensor" type="depth_camera">
     <always_on>true</always_on>
     <update_rate>10.0</update_rate>
-    <camera name="kinect2_depth_sensor">
+    <topic>/kinect2/sd/points</topic>
+    <gz_frame_id>kinect2_ir_optical_frame</gz_frame_id>
+    <camera>
       <horizontal_fov>1.221730456</horizontal_fov>
       <image>
-          <width>512</width>
-          <height>424</height>
-          <format>B8G8R8</format>
+        <width>512</width>
+        <height>424</height>
       </image>
       <clip>
-          <near>0.5</near>
-          <far>6.0</far>
+        <near>0.5</near>
+        <far>6.0</far>
       </clip>
-      <noise>
-          <type>gaussian</type>
-          <mean>0.1</mean>
-          <stddev>0.07</stddev>
-      </noise>
     </camera>
-    <plugin name="kinect2_depth_control" filename="libgazebo_ros_camera.so">
-        <ros>
-          <namespace>kinect2</namespace>
-          <remapping>custom_camera/image_raw:=image_color_rect</remapping>
-          <remapping>custom_camera/image_depth:=image_depth_rect</remapping>
-          <remapping>custom_camera/camera_info:=camera_info</remapping>
-          <remapping>custom_camera/camera_info_depth:=/depth_camera_info</remapping>
-          <remapping>custom_camera/points:=points</remapping>
-        </ros>
-        <camera_name>sd</camera_name>
-        <frame_name>kinect2_ir_optical_frame</frame_name>
-        <hack_baseline>0.1</hack_baseline>
-        <min_depth>0.001</min_depth>
-        <max_depth>300.0</max_depth>
-    </plugin>
+    <visualize>true</visualize>
   </sensor>
 </gazebo>
-<gazebo reference="kinect2_rgb_optical_frame">
-    <sensor type="camera" name="kinect2_rgb_sensor">
-        <always_on>true</always_on>
-        <update_rate>20.0</update_rate>
-        <camera name="hd">
-          <horizontal_fov>1.221730456</horizontal_fov>
-          <image>
-              <width>1920</width>
-              <height>1080</height>
-              <format>B8G8R8</format>
-          </image>
-          <clip>
-              <near>0.2</near>
-              <far>10.0</far>
-          </clip>
-          <noise>
-              <type>gaussian</type>
-              <mean>0.0</mean>
-              <stddev>0.007</stddev>
-          </noise>
-        </camera>
-        <plugin name="kinect2_rgb_controller" filename="libgazebo_ros_camera.so">
-          <ros>
-            <namespace>kinect2</namespace>
-            <remapping>image_raw:=image_color_rect</remapping>
-            <remapping>camera_info:=camera_info</remapping>
-          </ros>
-          <camera_name>hd</camera_name>
-          <frame_name>kinect2_rgb_optical_frame</frame_name>
 
-          <hack_baseline>0.1</hack_baseline>
-        </plugin>
-    </sensor>
-</gazebo>
-
-<gazebo reference="kinect2_head_frame">
-    <sensor type="camera" name="kinect2_qhd_rgb_sensor">
-        <always_on>true</always_on>
-        <update_rate>20.0</update_rate>
-        <camera name="qhd">
-          <horizontal_fov>1.221730456</horizontal_fov>
-          <image>
-              <width>960</width>
-              <height>540</height>
-              <format>R8G8B8</format>
-          </image>
-          <clip>
-              <near>0.2</near>
-              <far>10.0</far>
-          </clip>
-        </camera>
-        <plugin name="kinect2_qhd_rgb_controller" filename="libgazebo_ros_camera.so">
-          <ros>
-            <namespace>kinect2</namespace>
-            <remapping>image_raw:=image_color_rect</remapping>
-            <remapping>camera_info:=camera_info</remapping>
-          </ros>
-          <camera_name>qhd</camera_name>
-          <frame_name>kinect2_head_frame</frame_name>
-
-          <hack_baseline>0.1</hack_baseline>
-        </plugin>
-    </sensor>
-</gazebo>
-
-<!-- Gazebo plugin for mobile base -->
 <gazebo>
-  <plugin name="base_controller" filename="libgazebo_ros_planar_move.so">
-    <ros>
-      <!-- <namespace>/wpb</namespace> -->
-      <remapping>cmd_vel:=cmd_vel</remapping>
-      <remapping>odom:=odom</remapping>
-    </ros>
-    <!-- Set control loop update rate -->
-    <update_rate>100</update_rate>
-    <!-- Set odom publish rate -->
-    <publish_rate>20</publish_rate>
-    <!-- Set if odom required -->
-    <publish_odom>true</publish_odom>
-    <publish_odom_tf>true</publish_odom_tf>
-    <!-- Frame IDs -->
-    <odometry_frame>odom</odometry_frame>
-    <robot_base_frame>base_footprint</robot_base_frame>
-    <!-- Set odom covariance -->
-    <covariance_x>0.0001</covariance_x>
-    <covariance_y>0.0001</covariance_y>
-    <covariance_yaw>0.01</covariance_yaw>
+  <plugin filename="gz-sim-diff-drive-system"
+          name="gz::sim::systems::DiffDrive">
+    <left_joint>left_wheel_joint</left_joint>
+    <right_joint>right_wheel_joint</right_joint>
+    <wheel_separation>0.33</wheel_separation>
+    <wheel_radius>0.055</wheel_radius>
+    <max_linear_acceleration>0.8</max_linear_acceleration>
+    <min_linear_acceleration>-0.8</min_linear_acceleration>
+    <max_angular_acceleration>1.5</max_angular_acceleration>
+    <min_angular_acceleration>-1.5</min_angular_acceleration>
+    <max_linear_velocity>0.5</max_linear_velocity>
+    <min_linear_velocity>-0.3</min_linear_velocity>
+    <max_angular_velocity>1.5</max_angular_velocity>
+    <min_angular_velocity>-1.5</min_angular_velocity>
+    <topic>/cmd_vel</topic>
+    <odom_publish_frequency>20</odom_publish_frequency>
+    <odom_topic>/odom</odom_topic>
+    <tf_topic>/tf</tf_topic>
+    <frame_id>odom</frame_id>
+    <child_frame_id>base_footprint</child_frame_id>
   </plugin>
 </gazebo> 
 
-<!-- Gazebo plugin for IMU -->
+<!-- Gazebo Harmonic IMU sensor -->
 <gazebo reference="body_link">
-  <gravity>true</gravity>
   <sensor name="imu_sensor" type="imu">
     <always_on>true</always_on>
     <update_rate>100</update_rate>
+    <topic>/imu/data</topic>
+    <gz_frame_id>body_link</gz_frame_id>
     <imu>
       <angular_velocity>
         <x>
@@ -443,13 +453,6 @@
         </z>
       </linear_acceleration>
     </imu>
-    <plugin name="wpb_imu" filename="libgazebo_ros_imu_sensor.so">
-      <ros>
-        <namespace>/</namespace>
-        <remapping>~/out:=imu/data</remapping>
-      </ros>
-      <frame_name>body_link</frame_name>
-    </plugin>
   </sensor>
 </gazebo>
 

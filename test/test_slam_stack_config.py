@@ -34,6 +34,7 @@ class SlamStackConfigTest(unittest.TestCase):
                 '$(find wpr_simulation2)/urdf/nav_diff_base.ros2_control.xacro',
             ),
         )
+        self.assertNotIn('<xacro:property name="pi"', urdf_text)
 
     def test_nav_diff_base_urdf_offsets_support_polygon_and_adds_wheel_dynamics(self) -> None:
         urdf_text = self.read_asset("urdf/nav_diff_base.urdf.xacro")
@@ -152,8 +153,28 @@ class SlamStackConfigTest(unittest.TestCase):
             (
                 "TransformBroadcaster",
                 "create_subscription(Odometry, '/odom'",
+                "transform.header.frame_id = msg.header.frame_id or 'odom'",
+                "transform.header.stamp = msg.header.stamp",
                 "transform.child_frame_id = msg.child_frame_id or 'base_footprint'",
                 "self._broadcaster.sendTransform(transform)",
+            ),
+        )
+
+    def test_initial_pose_publisher_seeds_amcl_with_latest_tf_lookup(self) -> None:
+        publisher_text = self.read_asset("src/initial_pose_publisher.py")
+        self.assert_contains_all(
+            publisher_text,
+            (
+                "from geometry_msgs.msg import PoseWithCovarianceStamped",
+                "create_subscription(Odometry, '/odom'",
+                "create_publisher(PoseWithCovarianceStamped, '/initialpose'",
+                "declare_parameter('publish_attempts', 4)",
+                "declare_parameter('stamp_offset_seconds', 0.1)",
+                "msg.header.frame_id = 'map'",
+                "self._last_odom_stamp = msg.header.stamp",
+                "msg.header.stamp = self._offset_stamp(self._last_odom_stamp)",
+                "self._attempts_remaining",
+                "self._publisher.publish(msg)",
             ),
         )
 
@@ -166,6 +187,7 @@ class SlamStackConfigTest(unittest.TestCase):
                 "urdf",
                 "src/cmd_vel_stamper.py",
                 "src/odom_tf_broadcaster.py",
+                "src/initial_pose_publisher.py",
             ),
         )
 
@@ -180,6 +202,132 @@ class SlamStackConfigTest(unittest.TestCase):
                 "<depend>joint_state_broadcaster</depend>",
                 "<depend>geometry_msgs</depend>",
                 "<depend>tf2_ros</depend>",
+            ),
+        )
+
+    def test_nav2_params_use_jazzy_plugin_names(self) -> None:
+        nav2_params_text = self.read_asset("config/nav2_params.yaml")
+        self.assert_contains_all(
+            nav2_params_text,
+            (
+                'plugin: "nav2_navfn_planner::NavfnPlanner"',
+                'plugin: "nav2_behaviors::Spin"',
+                'plugin: "nav2_behaviors::BackUp"',
+                'plugin: "nav2_behaviors::DriveOnHeading"',
+                'plugin: "nav2_behaviors::Wait"',
+                'plugin: "nav2_behaviors::AssistedTeleop"',
+            ),
+        )
+        self.assertNotIn('plugin: "nav2_navfn_planner/NavfnPlanner"', nav2_params_text)
+        self.assertNotIn('plugin: "nav2_behaviors/Spin"', nav2_params_text)
+
+    def test_navigation_defaults_keep_gazebo_spawn_near_slam_and_map_pose_separate(self) -> None:
+        navigation_text = self.read_asset("launch/navigation.launch.py")
+        self.assert_contains_all(
+            navigation_text,
+            (
+                "spawn_pose_x = LaunchConfiguration('spawn_pose_x', default='-4.7')",
+                "spawn_pose_y = LaunchConfiguration('spawn_pose_y', default='-0.5')",
+                "spawn_pose_theta = LaunchConfiguration('spawn_pose_theta', default='0.0')",
+                "initial_pose_x = LaunchConfiguration('initial_pose_x', default='0.475')",
+                "initial_pose_y = LaunchConfiguration('initial_pose_y', default='-0.074')",
+                "initial_pose_yaw = LaunchConfiguration('initial_pose_yaw', default='0.0')",
+                "DeclareLaunchArgument('spawn_pose_x', default_value='-4.7')",
+                "DeclareLaunchArgument('spawn_pose_y', default_value='-0.5')",
+                "DeclareLaunchArgument('initial_pose_x', default_value='0.475')",
+                "DeclareLaunchArgument('initial_pose_y', default_value='-0.074')",
+            ),
+        )
+
+    def test_robocup_home_defaults_spawn_robot_inside_room(self) -> None:
+        launch_text = self.read_asset("launch/robocup_home.launch.py")
+        self.assert_contains_all(
+            launch_text,
+            (
+                "DeclareLaunchArgument('pose_x', default_value='-4.7')",
+                "DeclareLaunchArgument('pose_y', default_value='-0.5')",
+                "DeclareLaunchArgument('pose_theta', default_value='0.0')",
+            ),
+        )
+
+    def test_nav2_params_configure_collision_monitor_and_docking_server(self) -> None:
+        nav2_params_text = self.read_asset("config/nav2_params.yaml")
+        self.assert_contains_all(
+            nav2_params_text,
+            (
+                "collision_monitor:",
+                'cmd_vel_in_topic: "cmd_vel_smoothed"',
+                'cmd_vel_out_topic: "cmd_vel"',
+                'observation_sources: ["scan"]',
+                'type: "scan"',
+                "docking_server:",
+                "dock_plugins: ['simple_charging_dock']",
+                "plugin: 'opennav_docking::SimpleChargingDock'",
+            ),
+        )
+
+    def test_nav2_params_use_jazzy_bt_navigator_layout(self) -> None:
+        nav2_params_text = self.read_asset("config/nav2_params.yaml")
+        self.assert_contains_all(
+            nav2_params_text,
+            (
+                'navigators: ["navigate_to_pose", "navigate_through_poses"]',
+                'navigate_to_pose:',
+                'plugin: "nav2_bt_navigator::NavigateToPoseNavigator"',
+                'navigate_through_poses:',
+                'plugin: "nav2_bt_navigator::NavigateThroughPosesNavigator"',
+                "error_code_names:",
+            ),
+        )
+        self.assertNotIn("plugin_lib_names:", nav2_params_text)
+
+    def test_navigation_launch_seeds_initial_pose_for_amcl(self) -> None:
+        launch_text = self.read_asset("launch/navigation.launch.py")
+        self.assert_contains_all(
+            launch_text,
+            (
+                "DeclareLaunchArgument",
+                "TimerAction",
+                "period=4.0",
+                "spawn_pose_x",
+                "spawn_pose_y",
+                "spawn_pose_theta",
+                "initial_pose_x",
+                "initial_pose_y",
+                "initial_pose_yaw",
+                "auto_initial_pose",
+                "initial_pose_publisher.py",
+                "'initial_pose_x': initial_pose_x",
+                "'initial_pose_y': initial_pose_y",
+                "'initial_pose_yaw': initial_pose_yaw",
+                "'pose_x': spawn_pose_x",
+                "'pose_y': spawn_pose_y",
+                "'pose_theta': spawn_pose_theta",
+                "'use_sim_time': use_sim_time",
+                "DeclareLaunchArgument('spawn_pose_x', default_value='-4.7')",
+                "DeclareLaunchArgument('spawn_pose_y', default_value='-0.5')",
+                "DeclareLaunchArgument('spawn_pose_theta', default_value='0.0')",
+                "DeclareLaunchArgument('initial_pose_x', default_value='0.475')",
+                "DeclareLaunchArgument('initial_pose_y', default_value='-0.074')",
+                "DeclareLaunchArgument('initial_pose_yaw', default_value='0.0')",
+            ),
+        )
+        self.assertNotIn("'initial_pose_x': spawn_pose_x", launch_text)
+        self.assertNotIn("'pose_x': initial_pose_x", launch_text)
+
+    def test_robocup_home_launch_exposes_spawn_pose_arguments(self) -> None:
+        launch_text = self.read_asset("launch/robocup_home.launch.py")
+        self.assert_contains_all(
+            launch_text,
+            (
+                "DeclareLaunchArgument",
+                "LaunchConfiguration",
+                "pose_x",
+                "pose_y",
+                "pose_theta",
+                "'pose_x': pose_x",
+                "'pose_y': pose_y",
+                "'pose_theta': pose_theta",
             ),
         )
 

@@ -53,12 +53,7 @@
               <size>100 100</size>
             </plane>
           </geometry>
-          <material>
-            <script>
-              <uri>file://media/materials/scripts/gazebo.material</uri>
-              <name>Gazebo/Grey</name>
-            </script>
-          </material>
+          <material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material>
         </visual>
         <self_collide>0</self_collide>
         <kinematic>0</kinematic>
@@ -86,26 +81,7 @@
       <elevation>0</elevation>
       <heading_deg>0</heading_deg>
     </spherical_coordinates>
-    <state world_name='default'>
-      <sim_time>107 59000000</sim_time>
-      <real_time>54 153637931</real_time>
-      <wall_time>1698986822 514707950</wall_time>
-      <iterations>52999</iterations>
-      <model name='ground_plane'>
-        <pose>0 0 0 0 -0 0</pose>
-        <scale>1 1 1</scale>
-        <link name='link'>
-          <pose>0 0 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-      </model>
-      <light name='sun'>
-        <pose>0 0 10 0 -0 0</pose>
-      </light>
-    </state>
-    <gui fullscreen='0'>
+<gui fullscreen='0'>
       <camera name='user_camera'>
         <pose>-1.53627 -2.16226 1.47198 0 0.283643 0.764194</pose>
         <view_controller>orbit</view_controller>

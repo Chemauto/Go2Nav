@@ -15,7 +15,8 @@ class OdomTfBroadcaster(Node):
 
     def _handle_odom(self, msg: Odometry) -> None:
         transform = TransformStamped()
-        transform.header = msg.header
+        transform.header.frame_id = msg.header.frame_id or 'odom'
+        transform.header.stamp = msg.header.stamp
         transform.child_frame_id = msg.child_frame_id or 'base_footprint'
         transform.transform.translation.x = msg.pose.pose.position.x
         transform.transform.translation.y = msg.pose.pose.position.y

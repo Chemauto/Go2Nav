@@ -1,4 +1,4 @@
-<sdf version='1.6'>
+<sdf version='1.8'>
   <world name='default'>
     <light name='sun' type='directional'>
       <cast_shadows>1</cast_shadows>
@@ -62,12 +62,7 @@
               <size>100 100</size>
             </plane>
           </geometry>
-          <material>
-            <script>
-              <uri>file://media/materials/scripts/gazebo.material</uri>
-              <name>Gazebo/Grey</name>
-            </script>
-          </material>
+          <material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material>
         </visual>
         <self_collide>0</self_collide>
         <enable_wind>0</enable_wind>
@@ -98,29 +93,7 @@
       <elevation>0</elevation>
       <heading_deg>0</heading_deg>
     </spherical_coordinates>
-    <state world_name='default'>
-      <sim_time>577 130000000</sim_time>
-      <real_time>36 576945883</real_time>
-      <wall_time>1595354852 477226393</wall_time>
-      <iterations>36492</iterations>
-      <model name='ground_plane'>
-        <pose frame=''>0 0 0 0 -0 0</pose>
-        <scale>1 1 1</scale>
-        <link name='link'>
-          <pose frame=''>0 0 0 0 -0 0</pose>
-          <velocity>0 0 0 0 -0 0</velocity>
-          <acceleration>0 0 0 0 -0 0</acceleration>
-          <wrench>0 0 0 0 -0 0</wrench>
-        </link>
-      </model>
-      <light name='sun'>
-        <pose frame=''>0 0 10 0 -0 0</pose>
-      </light>
-      <light name='surround'>
-        <pose frame=''>0 0 10 0 1 0</pose>
-      </light>
-    </state>
-    <gui fullscreen='0'>
+<gui fullscreen='0'>
       <camera name='user_camera'>
         <pose frame=''>3.00422 2.83046 1.77611 -0 0.211643 -2.603</pose>
         <view_controller>orbit</view_controller>

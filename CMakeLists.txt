@@ -179,6 +179,7 @@ install(PROGRAMS
   src/face_detector.py
   src/cmd_vel_stamper.py
   src/odom_tf_broadcaster.py
+  src/initial_pose_publisher.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
