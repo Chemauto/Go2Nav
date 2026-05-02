@@ -21,6 +21,17 @@ class SlamStackConfigTest(unittest.TestCase):
         self.assertIn("online_sync_launch.py", launch_text)
         self.assertIn("slam_params_file", launch_text)
 
+    def test_slam_launch_exposes_scene_argument_with_scene0_default(self) -> None:
+        launch_text = (LAUNCH_DIR / "slam.launch.py").read_text()
+        self.assert_contains_all(
+            launch_text,
+            (
+                "scene = LaunchConfiguration('scene', default='Scene0')",
+                "DeclareLaunchArgument('scene', default_value='Scene0')",
+                "'scene': scene",
+            ),
+        )
+
     def test_nav_diff_base_urdf_declares_navigation_base_assets(self) -> None:
         urdf_text = self.read_asset("urdf/nav_diff_base.urdf.xacro")
         self.assert_contains_all(
@@ -236,6 +247,33 @@ class SlamStackConfigTest(unittest.TestCase):
                 "DeclareLaunchArgument('spawn_pose_y', default_value='-0.5')",
                 "DeclareLaunchArgument('initial_pose_x', default_value='0.475')",
                 "DeclareLaunchArgument('initial_pose_y', default_value='-0.074')",
+            ),
+        )
+
+    def test_navigation_launch_exposes_scene_argument_and_scene_specific_map(self) -> None:
+        navigation_text = self.read_asset("launch/navigation.launch.py")
+        self.assert_contains_all(
+            navigation_text,
+            (
+                "scene = LaunchConfiguration('scene', default='Scene0')",
+                "DeclareLaunchArgument('scene', default_value='Scene0')",
+                "scene_name = scene.perform(context)",
+                "f'{scene_name}.yaml'",
+                "raise FileNotFoundError(",
+                "'scene': scene",
+            ),
+        )
+
+    def test_world_launcher_resolves_scene_world_files(self) -> None:
+        launch_text = self.read_asset("launch/robocup_home.launch.py")
+        self.assert_contains_all(
+            launch_text,
+            (
+                "scene = LaunchConfiguration('scene', default='Scene0')",
+                "DeclareLaunchArgument('scene', default_value='Scene0')",
+                "scene_name = LaunchConfiguration('scene').perform(context)",
+                "f'{scene_name}.world'",
+                "OpaqueFunction(",
             ),
         )
 
