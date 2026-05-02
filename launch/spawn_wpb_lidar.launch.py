@@ -7,8 +7,7 @@ import os
 import xacro
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, RegisterEventHandler
-from launch.event_handlers import OnProcessExit
+from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -58,29 +57,17 @@ def generate_launch_description():
         executable='parameter_bridge',
         arguments=[
             '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+            '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+            '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
             '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
         ],
         output='screen',
     )
 
-    joint_state_broadcaster_spawner = Node(
-        package='controller_manager',
-        executable='spawner',
-        arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager'],
-        output='screen',
-    )
-
-    diff_drive_base_controller_spawner = Node(
-        package='controller_manager',
-        executable='spawner',
-        arguments=['diff_drive_base_controller', '--controller-manager', '/controller_manager'],
-        output='screen',
-    )
-
-    cmd_vel_stamper_cmd = Node(
+    odom_tf_broadcaster_cmd = Node(
         package='wpr_simulation2',
-        executable='cmd_vel_stamper.py',
-        name='cmd_vel_stamper',
+        executable='odom_tf_broadcaster.py',
+        name='odom_tf_broadcaster',
         output='screen',
         parameters=[{'use_sim_time': True}],
     )
@@ -89,20 +76,8 @@ def generate_launch_description():
         pose_x_arg,
         pose_y_arg,
         pose_theta_arg,
-        RegisterEventHandler(
-            event_handler=OnProcessExit(
-                target_action=spawn_robot_cmd,
-                on_exit=[joint_state_broadcaster_spawner],
-            )
-        ),
-        RegisterEventHandler(
-            event_handler=OnProcessExit(
-                target_action=joint_state_broadcaster_spawner,
-                on_exit=[diff_drive_base_controller_spawner],
-            )
-        ),
         robot_state_publisher_cmd,
         spawn_robot_cmd,
         bridge_cmd,
-        cmd_vel_stamper_cmd,
+        odom_tf_broadcaster_cmd,
     ])

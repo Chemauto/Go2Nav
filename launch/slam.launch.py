@@ -26,6 +26,16 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     launch_file_dir = os.path.join(get_package_share_directory('wpr_simulation2'), 'launch')
+    slam_launch_file = os.path.join(
+        get_package_share_directory('slam_toolbox'),
+        'launch',
+        'online_sync_launch.py'
+    )
+    slam_params_file = os.path.join(
+        get_package_share_directory('slam_toolbox'),
+        'config',
+        'mapper_params_online_sync.yaml'
+    )
 
     gazebo_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -33,15 +43,14 @@ def generate_launch_description():
         )
     )
 
-    slam_cmd = Node(
-        package="slam_toolbox",
-        executable="sync_slam_toolbox_node",
-        parameters=[{
-            "use_sim_time": True,
-            "base_frame": "base_footprint",
-            "odom_frame": "odom",
-            "map_frame": "map"
-        }]
+    slam_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(slam_launch_file),
+        launch_arguments={
+            'use_sim_time': 'true',
+            'autostart': 'true',
+            'use_lifecycle_manager': 'false',
+            'slam_params_file': slam_params_file,
+        }.items()
     )
 
     rviz_cmd = Node(

@@ -178,6 +178,7 @@ install(DIRECTORY config launch demo_launch worlds models meshes rviz src msg ma
 install(PROGRAMS
   src/face_detector.py
   src/cmd_vel_stamper.py
+  src/odom_tf_broadcaster.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

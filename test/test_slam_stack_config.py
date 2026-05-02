@@ -42,21 +42,25 @@ class SlamStackConfigTest(unittest.TestCase):
             (
                 '<xacro:property name="wheel_x_offset" value="0.08"/>',
                 '<xacro:property name="caster_x_offset" value="-0.20"/>',
-                '<origin xyz="${wheel_x_offset} ${wheel_separation / 2.0} ${-base_height / 2.0}" rpy="0 0 0"/>',
-                '<origin xyz="${wheel_x_offset} ${-wheel_separation / 2.0} ${-base_height / 2.0}" rpy="0 0 0"/>',
+                '<origin xyz="${wheel_x_offset} ${wheel_separation / 2.0} ${-base_height / 2.0}" rpy="${-pi / 2.0} 0 0"/>',
+                '<origin xyz="${wheel_x_offset} ${-wheel_separation / 2.0} ${-base_height / 2.0}" rpy="${-pi / 2.0} 0 0"/>',
+                '<axis xyz="0 0 1"/>',
                 'xyz="${caster_x_offset} 0 ${-(wheel_radius + (base_height / 2.0) - caster_radius)}"',
                 '<dynamics damping="0.2" friction="0.1"/>',
             ),
         )
 
-    def test_nav_diff_base_gazebo_xacro_declares_control_and_lidar(self) -> None:
+    def test_nav_diff_base_gazebo_xacro_declares_diff_drive_and_lidar(self) -> None:
         gazebo_text = self.read_asset("urdf/nav_diff_base.gazebo.xacro")
         self.assert_contains_all(
             gazebo_text,
             (
-                "gz_ros2_control-system",
+                "gz::sim::systems::DiffDrive",
                 "gpu_lidar",
                 "/scan",
+                "/cmd_vel",
+                "/odom",
+                "/tf",
                 "<gz_frame_id>laser_link</gz_frame_id>",
             ),
         )
@@ -108,29 +112,25 @@ class SlamStackConfigTest(unittest.TestCase):
         self.assertNotIn("wpb_home_lidar_gz.sdf", launch_text)
         self.assertNotIn("'-file'", launch_text)
 
-    def test_spawn_launch_bridges_only_scan_and_clock_and_loads_controllers(self) -> None:
+    def test_spawn_launch_bridges_native_diff_drive_topics(self) -> None:
         launch_text = self.read_asset("launch/spawn_wpb_lidar.launch.py")
         self.assert_contains_all(
             launch_text,
             (
                 "package='ros_gz_bridge'",
                 '/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
+                '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+                '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
                 '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
                 "package='robot_state_publisher'",
                 "'use_sim_time': True",
-                "package='controller_manager'",
-                "joint_state_broadcaster",
-                "diff_drive_base_controller",
                 "package='wpr_simulation2'",
-                "executable='cmd_vel_stamper.py'",
-                "OnProcessExit",
-                "target_action=spawn_robot_cmd",
-                "target_action=joint_state_broadcaster_spawner",
+                "executable='odom_tf_broadcaster.py'",
             ),
         )
-        self.assertNotIn("/odom@nav_msgs/msg/Odometry", launch_text)
-        self.assertNotIn("/tf@tf2_msgs/msg/TFMessage", launch_text)
-        self.assertNotIn("/cmd_vel@geometry_msgs/msg/Twist", launch_text)
+        self.assertNotIn("controller_manager", launch_text)
+        self.assertNotIn("cmd_vel_stamper.py", launch_text)
+        self.assertNotIn("/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V", launch_text)
 
     def test_cmd_vel_stamper_adapts_twist_to_twist_stamped(self) -> None:
         adapter_text = self.read_asset("src/cmd_vel_stamper.py")
@@ -145,6 +145,18 @@ class SlamStackConfigTest(unittest.TestCase):
             ),
         )
 
+    def test_odom_tf_broadcaster_converts_odom_to_tf(self) -> None:
+        broadcaster_text = self.read_asset("src/odom_tf_broadcaster.py")
+        self.assert_contains_all(
+            broadcaster_text,
+            (
+                "TransformBroadcaster",
+                "create_subscription(Odometry, '/odom'",
+                "transform.child_frame_id = msg.child_frame_id or 'base_footprint'",
+                "self._broadcaster.sendTransform(transform)",
+            ),
+        )
+
     def test_build_files_install_nav_assets_and_adapter_dependencies(self) -> None:
         cmake_text = self.read_asset("CMakeLists.txt")
         self.assert_contains_all(
@@ -153,6 +165,7 @@ class SlamStackConfigTest(unittest.TestCase):
                 "install(DIRECTORY",
                 "urdf",
                 "src/cmd_vel_stamper.py",
+                "src/odom_tf_broadcaster.py",
             ),
         )
 
@@ -166,6 +179,7 @@ class SlamStackConfigTest(unittest.TestCase):
                 "<depend>diff_drive_controller</depend>",
                 "<depend>joint_state_broadcaster</depend>",
                 "<depend>geometry_msgs</depend>",
+                "<depend>tf2_ros</depend>",
             ),
         )
 
