@@ -11,14 +11,14 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 
 
-def _launch_gazebo(context, *, launch_file_dir: str):
+def _launch_gazebo(context):
     pkg_share = get_package_share_directory('wpr_simulation2')
     scene_name = LaunchConfiguration('scene').perform(context)
     world = os.path.join(pkg_share, 'worlds', f'{scene_name}.world')
     if not os.path.isfile(world):
         raise FileNotFoundError(f"Selected scene world does not exist: {world}")
 
-    actions = [
+    return [
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
                 os.path.join(get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')
@@ -29,17 +29,6 @@ def _launch_gazebo(context, *, launch_file_dir: str):
             }.items()
         )
     ]
-
-    if scene_name == 'robocup_home':
-        actions.append(
-            IncludeLaunchDescription(
-                PythonLaunchDescriptionSource(
-                    os.path.join(launch_file_dir, 'spawn_objects.launch.py')
-                )
-            )
-        )
-
-    return actions
 
 
 def generate_launch_description():
@@ -74,7 +63,7 @@ def generate_launch_description():
     ld.add_action(DeclareLaunchArgument('pose_y', default_value='0.0'))
     ld.add_action(DeclareLaunchArgument('pose_theta', default_value='0.0'))
     ld.add_action(gz_resource_path)
-    ld.add_action(OpaqueFunction(function=_launch_gazebo, kwargs={'launch_file_dir': launch_file_dir}))
+    ld.add_action(OpaqueFunction(function=_launch_gazebo))
     ld.add_action(spawn_robot_cmd)
 
     return ld

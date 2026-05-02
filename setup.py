@@ -14,8 +14,8 @@ setup(
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='robot',
-    maintainer_email='zhangwanjie@126.com',
-    description='simulator for 6-robot',
+    maintainer_email='2248190184@126.com',
+    description='simulator for Bishe',
     license='GPLv3',
     tests_require=['pytest'],
     entry_points={
